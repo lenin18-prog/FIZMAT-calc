@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ФизМат Калькулятор</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --surface: #f1f3f6;
+      --border: #e2e5ea;
+      --text: #181c22;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --input-bg: #f9fafb;
+      --key-bg: #f9fafb;
+      --key-hover: #eef0f4;
+      --grid-line: #eceef2;
+      --axis-line: #9ca3af;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --expr-size: 16px;
+      --key-height: 54px;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      overflow-x: hidden;
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0f131a;
+      --card: #171c26;
+      --surface: #202736;
+      --border: #2a3344;
+      --text: #eef2f7;
+      --muted: #9aa5b5;
+      --input-bg: #121720;
+      --key-bg: #1d2432;
+      --key-hover: #262f40;
+      --grid-line: #232b3a;
+      --axis-line: #5b677d;
+      --danger: #f87171;
+      --danger-soft: #3b1d24;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 14px calc(74px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Input section */
+    .input-card {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .expr-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .expr-input {
+      flex: 1;
+      min-width: 0;
+      height: 48px;
+      padding: 0 14px;
+      font-family: var(--mono);
+      font-size: var(--expr-size);
+      color: var(--text);
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .expr-input:focus {
+      border-color: var(--accent);
+      background: var(--card);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: var(--card);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface);
+    }
+
+    .btn-sm {
+      height: 36px;
+      padding: 0 10px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .btn-icon {
+      width: 36px;
+      padding: 0;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+    }
+
+    .action-row .btn {
+      height: 44px;
+    }
+
+    /* Quick tokens bar for touch typing */
+    .quick-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .quick-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      min-width: 40px;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chip:active {
+      background: #e5e7eb;
+    }
+
+    .chip.accent {
+      background: var(--accent-soft);
+      border-color: var(--border);
+      color: var(--accent);
+    }
+
+    /* Result bar */
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 28px;
+      padding: 4px 2px 0;
+    }
+
+    .result-text {
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--muted);
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .result-text.value {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .result-text.error {
+      color: var(--danger);
+      font-family: var(--font);
+      font-size: 14px;
+    }
+
+    /* Workspace grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Plot card */
+    .plot-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .plot-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .range-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .range-input {
+      width: 64px;
+      height: 34px;
+      padding: 0 6px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .range-input:focus {
+      border-color: var(--accent);
+    }
+
+    .plot-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      background: var(--card);
+      touch-action: none;
+      user-select: none;
+    }
+
+    canvas#plotCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    canvas#plotCanvas:active {
+      cursor: grabbing;
+    }
+
+    .coord-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--card);
+      opacity: 0.94;
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px 10px;
+      border-top: 1px solid var(--border);
+      min-height: 44px;
+      align-items: center;
+    }
+
+    .legend-empty {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-remove {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+
+    /* History panel */
+    .side-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 260px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .text-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .text-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .text-btn.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 6px;
+      overflow-y: auto;
+      flex: 1;
+      max-height: 400px;
+    }
+
+    .history-empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .history-item:hover {
+      background: var(--surface);
+    }
+
+    .history-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-expr {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-res {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .history-run {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--accent);
+      font-size: 14px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Constants drawer/modal */
+    .constants-grid {
+      padding: 10px 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .const-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .const-item:active, .const-item:hover {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+    }
+
+    .const-sym {
+      min-width: 54px;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .const-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .const-name {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .const-val {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .funcs-note {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Classic Calculator Keypad */
+    .keypad-card {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      height: var(--key-height);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--key-bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 19px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.1s ease, transform 0.06s ease;
+      user-select: none;
+    }
+
+    .key-btn:hover {
+      background: var(--key-hover);
+    }
+
+    .key-btn:active {
+      transform: scale(0.96);
+      background: #e5e7eb;
+    }
+
+    .key-btn.op {
+      background: var(--accent-soft);
+      border-color: var(--border);
+      color: var(--accent);
+      font-size: 21px;
+    }
+
+    .key-btn.op:hover {
+      background: var(--key-hover);
+    }
+
+    .key-btn.fn {
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+    }
+
+    .key-btn.clear {
+      background: var(--danger-soft);
+      border-color: var(--border);
+      color: var(--danger);
+      font-family: var(--font);
+      font-size: 16px;
+    }
+
+    .key-btn.eq {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-size: 22px;
+    }
+
+    .key-btn.eq:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Mobile bottom tabs */
+    .mobile-tabs {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .tab-btn {
+      height: 48px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .tab-btn .tab-ico {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* View visibility on mobile */
+    /* Settings card */
+    .settings-grid {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .setting-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .seg-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 82px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .swatch-btn.active {
+      transform: scale(1.1);
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text);
+    }
+
+    .setting-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .setting-inline input[type="range"] {
+      flex: 1;
+      max-width: 200px;
+      accent-color: var(--accent);
+    }
+
+    .setting-inline input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    [data-view="calc"] .plot-card,
+    [data-view="calc"] .side-card,
+    [data-view="calc"] .const-card,
+    [data-view="calc"] .settings-card {
+      display: none;
+    }
+
+    [data-view="plot"] .keypad-card,
+    [data-view="plot"] .side-card,
+    [data-view="plot"] .const-card,
+    [data-view="plot"] .settings-card {
+      display: none;
+    }
+
+    [data-view="history"] .keypad-card,
+    [data-view="history"] .plot-card,
+    [data-view="history"] .const-card,
+    [data-view="history"] .settings-card {
+      display: none;
+    }
+
+    [data-view="constants"] .keypad-card,
+    [data-view="constants"] .plot-card,
+    [data-view="constants"] .side-card,
+    [data-view="constants"] .settings-card {
+      display: none;
+    }
+
+    [data-view="settings"] .keypad-card,
+    [data-view="settings"] .plot-card,
+    [data-view="settings"] .side-card,
+    [data-view="settings"] .const-card {
+      display: none;
+    }
+
+    /* Confirm modal & toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 340px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.14);
+    }
+
+    .modal h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(76px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: #181c22;
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Desktop layout */
+    @media (min-width: 860px) {
+      .app {
+        padding: 18px 20px 20px;
+      }
+
+      .mobile-tabs {
+        display: none;
+      }
+
+      .toast {
+        bottom: 24px;
+      }
+
+      .expr-row {
+        align-items: center;
+      }
+
+      .input-card {
+        padding: 14px 16px;
+      }
+
+      .input-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .action-row {
+        display: flex;
+      }
+
+      .action-row .btn {
+        height: 48px;
+        padding: 0 16px;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr 260px;
+        align-items: start;
+      }
+
+      .plot-card {
+        order: 1;
+      }
+
+      .keypad-card {
+        display: flex !important;
+        order: 2;
+      }
+
+      .key-btn {
+        height: 50px;
+      }
+
+      .canvas-wrap {
+        height: 390px;
+      }
+
+      .side-card {
+        display: flex !important;
+        grid-column: 1 / -1;
+        max-height: 300px;
+        order: 3;
+      }
+
+      .plot-card {
+        display: flex !important;
+      }
+
+      .const-card,
+      .settings-card {
+        grid-column: 1 / -1;
+        order: 4;
+      }
+
+      .settings-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px 24px;
+      }
+
+      .constants-grid {
+        grid-template-columns: repeat(3, 1fr);
+        max-height: none;
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr 260px 270px;
+      }
+
+      .plot-card {
+        order: 1;
+      }
+
+      .keypad-card {
+        order: 2;
+      }
+
+      .side-card {
+        order: 3;
+        grid-column: auto;
+        max-height: 560px;
+      }
+    }
+  </style>
+</head>
+<body data-view="calc">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">f</div>
+        <span>ФизМат Калькулятор</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="toggleSettingsBtn">Оформление</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="toggleConstDesktop">Константы</button>
+      </div>
+    </header>
+
+    <section class="card input-card">
+      <div class="input-grid">
+        <div class="expr-row">
+          <input
+            type="text"
+            id="exprInput"
+            class="expr-input"
+            placeholder="Например: 2*pi*sqrt(1/g) или sin(x)*exp(-0.1*x)"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            inputmode="text"
+            aria-label="Математическое или физическое выражение"
+          />
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="calcBtn">Вычислить</button>
+          <button type="button" class="btn btn-ghost" id="plotBtn">График</button>
+          <button type="button" class="btn btn-ghost btn-icon" id="clearInputBtn" title="Очистить поле" aria-label="Очистить поле">✕</button>
+        </div>
+      </div>
+
+      <div class="quick-bar" id="quickBar" aria-label="Быстрая вставка">
+        <button type="button" class="chip accent" data-insert="x">x</button>
+        <button type="button" class="chip" data-insert="(">(</button>
+        <button type="button" class="chip" data-insert=")">)</button>
+        <button type="button" class="chip" data-insert="^">^</button>
+        <button type="button" class="chip" data-insert="sqrt(">√</button>
+        <button type="button" class="chip" data-insert="sin(">sin</button>
+        <button type="button" class="chip" data-insert="cos(">cos</button>
+        <button type="button" class="chip" data-insert="tan(">tan</button>
+        <button type="button" class="chip" data-insert="ln(">ln</button>
+        <button type="button" class="chip" data-insert="exp(">exp</button>
+        <button type="button" class="chip" data-insert="abs(">|x|</button>
+        <button type="button" class="chip accent" data-insert="pi">π</button>
+        <button type="button" class="chip accent" data-insert="g">g</button>
+        <button type="button" class="chip accent" data-insert="c">c</button>
+      </div>
+
+      <div class="result-row">
+        <div class="result-text" id="resultText">Нажмите «Вычислить» для числа или «График» для функции от x</div>
+        <button type="button" class="text-btn" id="copyResultBtn" style="display:none;">Копировать</button>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="card keypad-card" id="keypadCard" aria-label="Клавиатура калькулятора">
+        <div class="keypad-grid" id="keypadGrid">
+          <button type="button" class="key-btn fn" data-key="pow2" title="Квадрат">x²</button>
+          <button type="button" class="key-btn fn" data-key="pow3" title="Куб">x³</button>
+          <button type="button" class="key-btn fn" data-key="^" title="Степень">xʸ</button>
+          <button type="button" class="key-btn fn" data-key="sqrt(" title="Квадратный корень">√x</button>
+
+          <button type="button" class="key-btn clear" data-key="clear">C</button>
+          <button type="button" class="key-btn fn" data-key="back" aria-label="Удалить символ">⌫</button>
+          <button type="button" class="key-btn fn" data-key="%">%</button>
+          <button type="button" class="key-btn op" data-key="/">÷</button>
+
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn op" data-key="*">×</button>
+
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn op" data-key="-">−</button>
+
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn op" data-key="+">+</button>
+
+          <button type="button" class="key-btn fn" data-key="neg" title="Сменить знак">±</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn" data-key=".">.</button>
+          <button type="button" class="key-btn eq" data-key="eq">=</button>
+        </div>
+      </section>
+      <section class="card plot-card" id="plotCard">
+        <div class="plot-toolbar">
+          <div class="range-group">
+            <span>x от</span>
+            <input type="text" id="xminInput" class="range-input" value="-10" inputmode="decimal" aria-label="x от" />
+            <span>до</span>
+            <input type="text" id="xmaxInput" class="range-input" value="10" inputmode="decimal" aria-label="x до" />
+          </div>
+          <div class="plot-tools">
+            <button type="button" class="btn btn-ghost btn-sm btn-icon" id="zoomInBtn" title="Приблизить" aria-label="Приблизить">+</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-icon" id="zoomOutBtn" title="Отдалить" aria-label="Отдалить">−</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="resetViewBtn">Сброс</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="clearPlotBtn">Очистить</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="plotCanvas"></canvas>
+          <div class="coord-badge" id="coordBadge">x: 0, y: 0</div>
+        </div>
+
+        <div class="legend-bar" id="legendBar">
+          <span class="legend-empty">График пуст — введите выражение с x и нажмите «График»</span>
+        </div>
+      </section>
+
+      <aside class="card side-card" id="historyCard">
+        <div class="card-header">
+          <span>История запросов</span>
+          <button type="button" class="text-btn danger" id="clearHistoryBtn">Очистить</button>
+        </div>
+        <ul class="history-list" id="historyList"></ul>
+      </aside>
+
+      <section class="card const-card" id="constantsCard" style="display:none;">
+        <div class="card-header">
+          <span>Физические константы (нажмите для вставки)</span>
+          <button type="button" class="text-btn" id="closeConstBtn">Скрыть</button>
+        </div>
+        <div class="constants-grid" id="constantsGrid"></div>
+        <div class="funcs-note">
+          Функции: sin, cos, tan (tg), cot (ctg), asin, acos, atan, sinh, cosh, tanh, sqrt, cbrt, exp, ln, log10 (lg), log2, abs, floor, ceil, round, deg, rad · Константы: pi (π), e, tau
+        </div>
+      </section>
+
+      <section class="card settings-card" id="settingsCard" style="display:none;">
+        <div class="card-header">
+          <span>Кастомизация сайта</span>
+          <button type="button" class="text-btn" id="closeSettingsBtn">Скрыть</button>
+        </div>
+        <div class="settings-grid">
+          <div class="setting-block">
+            <span class="setting-label">Тема оформления</span>
+            <div class="seg-group" id="themeGroup">
+              <button type="button" class="seg-btn" data-theme="light">Светлая</button>
+              <button type="button" class="seg-btn" data-theme="dark">Тёмная</button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <span class="setting-label">Акцентный цвет</span>
+            <div class="swatch-row" id="swatchRow">
+              <button type="button" class="swatch-btn" data-accent="#2563eb" data-hover="#1d4ed8" data-soft-light="#eff6ff" data-soft-dark="#1e2d4a" style="background:#2563eb" aria-label="Синий"></button>
+              <button type="button" class="swatch-btn" data-accent="#059669" data-hover="#047857" data-soft-light="#ecfdf5" data-soft-dark="#132e27" style="background:#059669" aria-label="Изумрудный"></button>
+              <button type="button" class="swatch-btn" data-accent="#7c3aed" data-hover="#6d28d9" data-soft-light="#f5f3ff" data-soft-dark="#281e45" style="background:#7c3aed" aria-label="Фиолетовый"></button>
+              <button type="button" class="swatch-btn" data-accent="#d97706" data-hover="#b45309" data-soft-light="#fffbeb" data-soft-dark="#352613" style="background:#d97706" aria-label="Оранжевый"></button>
+              <button type="button" class="swatch-btn" data-accent="#db2777" data-hover="#be185d" data-soft-light="#fdf2f8" data-soft-dark="#38182b" style="background:#db2777" aria-label="Розовый"></button>
+              <button type="button" class="swatch-btn" data-accent="#334155" data-hover="#1e293b" data-soft-light="#f1f5f9" data-soft-dark="#222b3a" style="background:#334155" aria-label="Графитовый"></button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <span class="setting-label">Размер шрифта и кнопок</span>
+            <div class="seg-group" id="sizeGroup">
+              <button type="button" class="seg-btn" data-size="sm">Компактный</button>
+              <button type="button" class="seg-btn" data-size="md">Обычный</button>
+              <button type="button" class="seg-btn" data-size="lg">Крупный</button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <span class="setting-label">Отображение графика</span>
+            <label class="setting-inline">
+              <span>Показывать сетку</span>
+              <input type="checkbox" id="gridToggle" checked />
+            </label>
+            <div class="setting-inline">
+              <span>Толщина линии: <strong id="lineWidthVal">2.2</strong> px</span>
+              <input type="range" id="lineWidthRange" min="1.2" max="4.5" step="0.2" value="2.2" />
+            </div>
+          </div>
+
+          <div class="setting-block" style="grid-column: 1 / -1;">
+            <button type="button" class="btn btn-ghost btn-sm" id="resetSettingsBtn" style="align-self:flex-start;">Сбросить настройки оформления</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Мобильная нижняя навигация -->
+  <nav class="mobile-tabs" aria-label="Разделы">
+    <button type="button" class="tab-btn active" data-tab="calc">
+      <span class="tab-ico">🧮</span>
+      <span>Кальк.</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="plot">
+      <span class="tab-ico">📈</span>
+      <span>График</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="history">
+      <span class="tab-ico">🕘</span>
+      <span>История</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="constants">
+      <span class="tab-ico">π</span>
+      <span>Константы</span>
+    </button>
+  </nav>
+
+  <!-- Модальное окно подтверждения -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle">Очистить историю?</h3>
+      <p>Все сохранённые вычисления и запросы графиков будут удалены с этого устройства.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="cancelClearBtn">Отмена</button>
+        <button type="button" class="btn btn-primary btn-sm" style="background:var(--danger);border-color:var(--danger);" id="confirmClearBtn">Очистить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "fizmat_calc_history_v1";
+      const SETTINGS_KEY = "fizmat_calc_settings_v1";
+      const DEFAULT_SETTINGS = {
+        theme: "light",
+        accent: "#2563eb",
+        accentHover: "#1d4ed8",
+        softLight: "#eff6ff",
+        softDark: "#1e2d4a",
+        size: "md",
+        showGrid: true,
+        lineWidth: 2.2
+      };
+      const HISTORY_LIMIT = 200;
+      const PLOT_COLORS = ["#2563eb", "#dc2626", "#059669", "#7c3aed", "#d97706", "#0891b2"];
+
+      const PHYSICS_CONSTANTS = {
+        c:     [299792458, "Скорость света, м/с"],
+        g:     [9.80665, "Ускорение своб. падения, м/с²"],
+        G:     [6.67430e-11, "Гравитационная постоянная, м³/(кг·с²)"],
+        h:     [6.62607015e-34, "Постоянная Планка, Дж·с"],
+        hbar:  [1.054571817e-34, "Привед. постоянная Планка, Дж·с"],
+        k_B:   [1.380649e-23, "Постоянная Больцмана, Дж/К"],
+        N_A:   [6.02214076e23, "Число Авогадро, 1/моль"],
+        e_q:   [1.602176634e-19, "Элементарный заряд, Кл"],
+        m_e:   [9.1093837015e-31, "Масса электрона, кг"],
+        m_p:   [1.67262192369e-27, "Масса протона, кг"],
+        eps0:  [8.8541878128e-12, "Электрическая постоянная, Ф/м"],
+        mu0:   [1.25663706212e-6, "Магнитная постоянная, Гн/м"],
+        R:     [8.314462618, "Газовая постоянная, Дж/(моль·К)"],
+        sigma: [5.670374419e-8, "Стефан–Больцман, Вт/(м²·К⁴)"]
+      };
+
+      const MATH_CONSTANTS = {
+        pi: Math.PI,
+        e: Math.E,
+        tau: Math.PI * 2
+      };
+
+      const SAFE_FUNCS = {
+        sin: Math.sin,
+        cos: Math.cos,
+        tan: Math.tan,
+        tg: Math.tan,
+        cot: (v) => 1 / Math.tan(v),
+        ctg: (v) => 1 / Math.tan(v),
+        asin: Math.asin,
+        acos: Math.acos,
+        atan: Math.atan,
+        arcsin: Math.asin,
+        arccos: Math.acos,
+        arctan: Math.atan,
+        sinh: Math.sinh,
+        cosh: Math.cosh,
+        tanh: Math.tanh,
+        sqrt: Math.sqrt,
+        cbrt: Math.cbrt,
+        exp: Math.exp,
+        ln: Math.log,
+        log: Math.log,
+        log10: Math.log10,
+        lg: Math.log10,
+        log2: Math.log2,
+        abs: Math.abs,
+        floor: Math.floor,
+        ceil: Math.ceil,
+        round: Math.round,
+        deg: (v) => (v * 180) / Math.PI,
+        rad: (v) => (v * Math.PI) / 180
+      };
+
+      // --- Безопасный парсер выражений (без eval) ---
+      function normalizeExpr(raw) {
+        let s = String(raw || "").trim();
+        s = s.replace(/^\s*(?:y|f\s*\(\s*x\s*\))\s*=\s*/i, "");
+        s = s
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/")
+          .replace(/−/g, "-")
+          .replace(/π/g, "pi")
+          .replace(/²/g, "^2")
+          .replace(/³/g, "^3")
+          .replace(/,/g, ".");
+        return s;
+      }
+
+      function tokenize(expr) {
+        const tokens = [];
+        let i = 0;
+        while (i < expr.length) {
+          const ch = expr[i];
+          if (/\s/.test(ch)) {
+            i++;
+            continue;
+          }
+          if (/\d/.test(ch) || (ch === "." && /\d/.test(expr[i + 1] || ""))) {
+            let j = i;
+            while (j < expr.length && /[\d.]/.test(expr[j])) j++;
+            if (j < expr.length && (expr[j] === "e" || expr[j] === "E")) {
+              const next = expr[j + 1] || "";
+              const after = expr[j + 2] || "";
+              if (/\d/.test(next) || ((next === "+" || next === "-") && /\d/.test(after))) {
+                j++;
+                if (expr[j] === "+" || expr[j] === "-") j++;
+                while (j < expr.length && /\d/.test(expr[j])) j++;
+              }
+            }
+            const num = Number(expr.slice(i, j));
+            if (Number.isNaN(num)) throw new Error("Некорректное число");
+            tokens.push({ type: "num", value: num });
+            i = j;
+            continue;
+          }
+          if (/[A-Za-z_]/.test(ch)) {
+            let j = i;
+            while (j < expr.length && /[A-Za-z0-9_]/.test(expr[j])) j++;
+            tokens.push({ type: "id", value: expr.slice(i, j) });
+            i = j;
+            continue;
+          }
+          if (ch === "*" && expr[i + 1] === "*") {
+            tokens.push({ type: "op", value: "^" });
+            i += 2;
+            continue;
+          }
+          if ("+-*/^%".includes(ch)) {
+            tokens.push({ type: "op", value: ch });
+            i++;
+            continue;
+          }
+          if (ch === "(") {
+            tokens.push({ type: "lp" });
+            i++;
+            continue;
+          }
+          if (ch === ")") {
+            tokens.push({ type: "rp" });
+            i++;
+            continue;
+          }
+          throw new Error(`Неизвестный символ: «${ch}»`);
+        }
+
+        // Неявное умножение: 2x, 2pi, 2(x+1), )x, )(
+        const out = [];
+        for (let k = 0; k < tokens.length; k++) {
+          const cur = tokens[k];
+          out.push(cur);
+          const next = tokens[k + 1];
+          if (!next) continue;
+          const curEndsValue = cur.type === "num" || cur.type === "rp" || (cur.type === "id" && !Object.prototype.hasOwnProperty.call(SAFE_FUNCS, cur.value));
+          const nextStartsValue = next.type === "lp" || next.type === "id" || next.type === "num";
+          if (curEndsValue && nextStartsValue) {
+            out.push({ type: "op", value: "*" });
+          }
+        }
+        return out;
+      }
+
+      function compileExpr(raw) {
+        const normalized = normalizeExpr(raw);
+        if (!normalized) throw new Error("Введите выражение");
+        const tokens = tokenize(normalized);
+        let pos = 0;
+
+        const peek = () => tokens[pos];
+        const eat = () => tokens[pos++];
+
+        function parseExpression() {
+          let left = parseTerm();
+          while (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+            const op = eat().value;
+            const right = parseTerm();
+            left = { type: "bin", op, left, right };
+          }
+          return left;
+        }
+
+        function parseTerm() {
+          let left = parseUnary();
+          while (peek() && peek().type === "op" && (peek().value === "*" || peek().value === "/" || peek().value === "%")) {
+            const op = eat().value;
+            const right = parseUnary();
+            left = { type: "bin", op, left, right };
+          }
+          return left;
+        }
+
+        function parseUnary() {
+          if (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
+            const op = eat().value;
+            return { type: "unary", op, arg: parseUnary() };
+          }
+          return parsePower();
+        }
+
+        function parsePower() {
+          let base = parsePrimary();
+          if (peek() && peek().type === "op" && peek().value === "^") {
+            eat();
+            const exp = parseUnary();
+            return { type: "bin", op: "^", left: base, right: exp };
+          }
+          return base;
+        }
+
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error("Незавершённое выражение");
+          if (tok.type === "num") {
+            eat();
+            return tok;
+          }
+          if (tok.type === "id") {
+            eat();
+            if (peek() && peek().type === "lp") {
+              if (!Object.prototype.hasOwnProperty.call(SAFE_FUNCS, tok.value)) {
+                throw new Error(`Неизвестная функция: «${tok.value}»`);
+              }
+              eat();
+              const arg = parseExpression();
+              if (!peek() || peek().type !== "rp") {
+                throw new Error("Не хватает закрывающей скобки )");
+              }
+              eat();
+              return { type: "call", name: tok.value, arg };
+            }
+            if (
+              tok.value !== "x" &&
+              !Object.prototype.hasOwnProperty.call(MATH_CONSTANTS, tok.value) &&
+              !Object.prototype.hasOwnProperty.call(PHYSICS_CONSTANTS, tok.value)
+            ) {
+              throw new Error(`Неизвестное имя: «${tok.value}»`);
+            }
+            return { type: "var", name: tok.value };
+          }
+          if (tok.type === "lp") {
+            eat();
+            const node = parseExpression();
+            if (!peek() || peek().type !== "rp") {
+              throw new Error("Не хватает закрывающей скобки )");
+            }
+            eat();
+            return node;
+          }
+          throw new Error("Синтаксическая ошибка");
+        }
+
+        const ast = parseExpression();
+        if (pos < tokens.length) throw new Error("Лишние символы в конце выражения");
+
+        function evaluateNode(node, xVal) {
+          switch (node.type) {
+            case "num": return node.value;
+            case "var":
+              if (node.name === "x") {
+                if (xVal === undefined) throw new Error("Для вычисления x используйте кнопку «График»");
+                return xVal;
+              }
+              if (Object.prototype.hasOwnProperty.call(MATH_CONSTANTS, node.name)) return MATH_CONSTANTS[node.name];
+              return PHYSICS_CONSTANTS[node.name][0];
+            case "unary": {
+              const v = evaluateNode(node.arg, xVal);
+              return node.op === "-" ? -v : v;
+            }
+            case "bin": {
+              const l = evaluateNode(node.left, xVal);
+              const r = evaluateNode(node.right, xVal);
+              if (node.op === "+") return l + r;
+              if (node.op === "-") return l - r;
+              if (node.op === "*") return l * r;
+              if (node.op === "/") return l / r;
+              if (node.op === "%") return l % r;
+              return Math.pow(l, r);
+            }
+            case "call":
+              return SAFE_FUNCS[node.name](evaluateNode(node.arg, xVal));
+            default:
+              return NaN;
+          }
+        }
+
+        return {
+          normalized,
+          evalAt: (xVal) => evaluateNode(ast, xVal)
+        };
+      }
+
+      function formatNumber(val) {
+        if (typeof val !== "number" || Number.isNaN(val)) return "NaN";
+        if (!Number.isFinite(val)) return val > 0 ? "∞" : "-∞";
+        if (val === 0) return "0";
+        const abs = Math.abs(val);
+        if (abs >= 1e9 || abs < 1e-5) return val.toExponential(6).replace(/\.?0+e/, "e");
+        return Number(val.toPrecision(10)).toString();
+      }
+
+      // --- Состояние ---
+      const state = {
+        history: [],
+        plots: [],
+        xMin: -10,
+        xMax: 10,
+        yMin: -6,
+        yMax: 6,
+        lastResult: "",
+        constDesktopOpen: false,
+        settingsDesktopOpen: false,
+        settings: { ...DEFAULT_SETTINGS }
+      };
+
+      // --- DOM ---
+      const exprInput = document.getElementById("exprInput");
+      const resultText = document.getElementById("resultText");
+      const copyResultBtn = document.getElementById("copyResultBtn");
+      const xminInput = document.getElementById("xminInput");
+      const xmaxInput = document.getElementById("xmaxInput");
+      const canvas = document.getElementById("plotCanvas");
+      const canvasWrap = document.getElementById("canvasWrap");
+      const coordBadge = document.getElementById("coordBadge");
+      const legendBar = document.getElementById("legendBar");
+      const historyList = document.getElementById("historyList");
+      const constantsCard = document.getElementById("constantsCard");
+      const settingsCard = document.getElementById("settingsCard");
+      const gridToggle = document.getElementById("gridToggle");
+      const lineWidthRange = document.getElementById("lineWidthRange");
+      const lineWidthVal = document.getElementById("lineWidthVal");
+      const constantsGrid = document.getElementById("constantsGrid");
+      const confirmModal = document.getElementById("confirmModal");
+      const toastEl = document.getElementById("toast");
+
+      const ctx = canvas.getContext("2d");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+      }
+
+      function setResult(text, mode = "muted", copyVal = "") {
+        resultText.textContent = text;
+        resultText.className = "result-text" + (mode === "value" ? " value" : mode === "error" ? " error" : "");
+        state.lastResult = copyVal;
+        copyResultBtn.style.display = copyVal ? "inline-flex" : "none";
+      }
+
+      // --- История ---
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.history = parsed.filter((x) => x && typeof x.expr === "string" && typeof x.kind === "string").slice(0, HISTORY_LIMIT);
+          }
+        } catch (_e) {
+          state.history = [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+        } catch (_e) {
+          // игнорируем, если хранилище недоступно
+        }
+      }
+
+      function addHistory(expr, result, kind) {
+        const clean = expr.trim();
+        if (!clean) return;
+        if (state.history[0] && state.history[0].expr === clean && state.history[0].kind === kind) {
+          state.history[0].result = result;
+        } else {
+          state.history.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), expr: clean, result, kind });
+        }
+        state.history = state.history.slice(0, HISTORY_LIMIT);
+        saveHistory();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        historyList.innerHTML = "";
+        if (!state.history.length) {
+          const li = document.createElement("li");
+          li.className = "history-empty";
+          li.textContent = "История пока пуста";
+          historyList.appendChild(li);
+          return;
+        }
+        for (const item of state.history) {
+          const li = document.createElement("li");
+          li.className = "history-item";
+          li.dataset.id = item.id;
+
+          const main = document.createElement("div");
+          main.className = "history-main";
+
+          const eDiv = document.createElement("div");
+          eDiv.className = "history-expr";
+          eDiv.textContent = item.expr;
+
+          const rDiv = document.createElement("div");
+          rDiv.className = "history-res";
+          rDiv.textContent = (item.kind === "plot" ? "↗ " : "= ") + item.result;
+
+          main.appendChild(eDiv);
+          main.appendChild(rDiv);
+
+          const runBtn = document.createElement("button");
+          runBtn.type = "button";
+          runBtn.className = "history-run";
+          runBtn.title = "Повторить";
+          runBtn.textContent = item.kind === "plot" ? "↗" : "=";
+          runBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            exprInput.value = item.expr;
+            if (item.kind === "plot") {
+              handlePlot();
+              switchMobileTab("plot");
+            } else {
+              handleCalculate();
+            }
+          });
+
+          li.addEventListener("click", () => {
+            exprInput.value = item.expr;
+            exprInput.focus();
+            showToast("Выражение вставлено");
+          });
+
+          li.appendChild(main);
+          li.appendChild(runBtn);
+          historyList.appendChild(li);
+        }
+      }
+
+      // --- Константы ---
+      function renderConstants() {
+        constantsGrid.innerHTML = "";
+        for (const [sym, [val, desc]] of Object.entries(PHYSICS_CONSTANTS)) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "const-item";
+
+          const symEl = document.createElement("span");
+          symEl.className = "const-sym";
+          symEl.textContent = sym;
+
+          const infoEl = document.createElement("span");
+          infoEl.className = "const-info";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "const-name";
+          nameEl.textContent = desc;
+
+          const valEl = document.createElement("div");
+          valEl.className = "const-val";
+          valEl.textContent = formatNumber(val);
+
+          infoEl.appendChild(nameEl);
+          infoEl.appendChild(valEl);
+          btn.appendChild(symEl);
+          btn.appendChild(infoEl);
+
+          btn.addEventListener("click", () => {
+            insertToken(sym);
+            showToast(`Вставлено: ${sym}`);
+          });
+
+          constantsGrid.appendChild(btn);
+        }
+      }
+
+      function insertToken(token) {
+        const start = exprInput.selectionStart ?? exprInput.value.length;
+        const end = exprInput.selectionEnd ?? exprInput.value.length;
+        const val = exprInput.value;
+        exprInput.value = val.slice(0, start) + token + val.slice(end);
+        const nextPos = start + token.length;
+        exprInput.focus();
+        try {
+          exprInput.setSelectionRange(nextPos, nextPos);
+        } catch (_e) {
+          // ignore
+        }
+      }
+
+      // --- Вычисления и графики ---
+      function syncRangeInputs() {
+        xminInput.value = Number(state.xMin.toPrecision(4)).toString();
+        xmaxInput.value = Number(state.xMax.toPrecision(4)).toString();
+      }
+
+      function readXRangeFromInputs() {
+        const minCompiled = compileExpr(xminInput.value);
+        const maxCompiled = compileExpr(xmaxInput.value);
+        const xMin = minCompiled.evalAt(undefined);
+        const xMax = maxCompiled.evalAt(undefined);
+        if (!Number.isFinite(xMin) || !Number.isFinite(xMax) || xMax <= xMin) {
+          throw new Error("«x до» должно быть больше «x от»");
+        }
+        return [xMin, xMax];
+      }
+
+      function autoScaleY() {
+        if (!state.plots.length) {
+          state.yMin = -6;
+          state.yMax = 6;
+          return;
+        }
+        const samples = [];
+        const steps = 320;
+        for (const p of state.plots) {
+          for (let i = 0; i <= steps; i++) {
+            const x = state.xMin + ((state.xMax - state.xMin) * i) / steps;
+            const y = p.compiled.evalAt(x);
+            if (Number.isFinite(y) && Math.abs(y) < 1e6) samples.push(y);
+          }
+        }
+        if (!samples.length) {
+          state.yMin = -6;
+          state.yMax = 6;
+          return;
+        }
+        samples.sort((a, b) => a - b);
+        const qLow = samples[Math.floor(samples.length * 0.03)];
+        const qHigh = samples[Math.floor(samples.length * 0.97)];
+        const span = Math.max(qHigh - qLow, 2);
+        state.yMin = qLow - span * 0.16;
+        state.yMax = qHigh + span * 0.16;
+      }
+
+      function niceStep(range, targetTicks = 7) {
+        const rough = range / targetTicks;
+        const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+        const norm = rough / mag;
+        if (norm < 1.5) return 1 * mag;
+        if (norm < 3.5) return 2 * mag;
+        if (norm < 7.5) return 5 * mag;
+        return 10 * mag;
+      }
+
+      function drawPlot() {
+        const rect = canvasWrap.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const W = rect.width;
+        const H = rect.height;
+
+        const isDark = state.settings.theme === "dark";
+        const bgCol = isDark ? "#171c26" : "#ffffff";
+        const gridCol = isDark ? "#232b3a" : "#eceef2";
+        const axisCol = isDark ? "#5b677d" : "#9ca3af";
+        const labelCol = isDark ? "#9aa5b5" : "#6b7280";
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = bgCol;
+        ctx.fillRect(0, 0, W, H);
+
+        const xRange = state.xMax - state.xMin;
+        const yRange = state.yMax - state.yMin;
+        const toPxX = (x) => ((x - state.xMin) / xRange) * W;
+        const toPxY = (y) => H - ((y - state.yMin) / yRange) * H;
+
+        // Сетка
+        const xStep = niceStep(xRange, W < 420 ? 5 : 8);
+        const yStep = niceStep(yRange, H < 320 ? 5 : 7);
+        const xStart = Math.ceil(state.xMin / xStep) * xStep;
+        const yStart = Math.ceil(state.yMin / yStep) * yStep;
+
+        if (state.settings.showGrid) {
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = gridCol;
+          ctx.beginPath();
+          for (let x = xStart; x <= state.xMax; x += xStep) {
+            const px = Math.round(toPxX(x)) + 0.5;
+            ctx.moveTo(px, 0);
+            ctx.lineTo(px, H);
+          }
+          for (let y = yStart; y <= state.yMax; y += yStep) {
+            const py = Math.round(toPxY(y)) + 0.5;
+            ctx.moveTo(0, py);
+            ctx.lineTo(W, py);
+          }
+          ctx.stroke();
+        }
+
+        // Оси x=0, y=0
+        const axisX = toPxX(0);
+        const axisY = toPxY(0);
+        ctx.strokeStyle = axisCol;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        if (axisX >= 0 && axisX <= W) {
+          ctx.moveTo(Math.round(axisX) + 0.5, 0);
+          ctx.lineTo(Math.round(axisX) + 0.5, H);
+        }
+        if (axisY >= 0 && axisY <= H) {
+          ctx.moveTo(0, Math.round(axisY) + 0.5);
+          ctx.lineTo(W, Math.round(axisY) + 0.5);
+        }
+        ctx.stroke();
+
+        // Подписи делений
+        ctx.fillStyle = labelCol;
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        const labelY = Math.min(Math.max(axisY + 5, 6), H - 16);
+        for (let x = xStart; x <= state.xMax; x += xStep) {
+          if (Math.abs(x) < xStep * 0.01) continue;
+          const px = toPxX(x);
+          if (px < 18 || px > W - 18) continue;
+          ctx.fillText(Number(x.toPrecision(4)).toString(), px, labelY);
+        }
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        const labelX = Math.min(Math.max(axisX - 6, 36), W - 6);
+        for (let y = yStart; y <= state.yMax; y += yStep) {
+          if (Math.abs(y) < yStep * 0.01) continue;
+          const py = toPxY(y);
+          if (py < 12 || py > H - 12) continue;
+          ctx.fillText(Number(y.toPrecision(4)).toString(), labelX, py);
+        }
+
+        // Кривые
+        const N = Math.max(600, Math.round(W * 2));
+        for (let idx = 0; idx < state.plots.length; idx++) {
+          const p = state.plots[idx];
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = state.settings.lineWidth;
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+
+          let drawing = false;
+          let prevPy = null;
+          for (let i = 0; i <= N; i++) {
+            const x = state.xMin + (xRange * i) / N;
+            const y = p.compiled.evalAt(x);
+            if (!Number.isFinite(y)) {
+              drawing = false;
+              prevPy = null;
+              continue;
+            }
+            const px = toPxX(x);
+            const py = toPxY(y);
+            // Разрыв при вертикальных асимптотах (tan(x), 1/x)
+            if (prevPy !== null && Math.abs(py - prevPy) > H * 0.9 && ((py < 0 && prevPy > H) || (py > H && prevPy < 0) || Math.abs(py - prevPy) > H * 1.5)) {
+              drawing = false;
+            }
+            if (!drawing) {
+              ctx.moveTo(px, py);
+              drawing = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+            prevPy = py;
+          }
+          ctx.stroke();
+        }
+      }
+
+      function renderLegend() {
+        legendBar.innerHTML = "";
+        if (!state.plots.length) {
+          const span = document.createElement("span");
+          span.className = "legend-empty";
+          span.textContent = "График пуст — введите выражение с x и нажмите «График»";
+          legendBar.appendChild(span);
+          return;
+        }
+        for (const p of state.plots) {
+          const chip = document.createElement("span");
+          chip.className = "legend-chip";
+
+          const dot = document.createElement("span");
+          dot.className = "legend-dot";
+          dot.style.background = p.color;
+
+          const label = document.createElement("span");
+          label.textContent = `y = ${p.compiled.normalized}`;
+
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "legend-remove";
+          rm.title = "Убрать кривую";
+          rm.textContent = "×";
+          rm.addEventListener("click", () => {
+            state.plots = state.plots.filter((item) => item.id !== p.id);
+            renderLegend();
+            drawPlot();
+          });
+
+          chip.appendChild(dot);
+          chip.appendChild(label);
+          chip.appendChild(rm);
+          legendBar.appendChild(chip);
+        }
+      }
+
+      function handleCalculate() {
+        const expr = exprInput.value.trim();
+        if (!expr) return;
+        try {
+          const compiled = compileExpr(expr);
+          const val = compiled.evalAt(undefined);
+          const formatted = formatNumber(val);
+          setResult(`= ${formatted}`, "value", formatted);
+          addHistory(expr, formatted, "calc");
+        } catch (err) {
+          setResult(`Ошибка: ${err.message}`, "error");
+        }
+      }
+
+      function handlePlot() {
+        const expr = exprInput.value.trim();
+        if (!expr) return;
+        try {
+          const [xMin, xMax] = readXRangeFromInputs();
+          const compiled = compileExpr(expr);
+          // Пробный расчёт
+          compiled.evalAt((xMin + xMax) / 2);
+
+          state.xMin = xMin;
+          state.xMax = xMax;
+
+          if (!state.plots.some((p) => p.compiled.normalized === compiled.normalized)) {
+            const color = PLOT_COLORS[state.plots.length % PLOT_COLORS.length];
+            state.plots.push({
+              id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+              expr,
+              compiled,
+              color
+            });
+          }
+          autoScaleY();
+          renderLegend();
+          switchMobileTab("plot");
+          drawPlot();
+          const rangeLabel = `[${Number(xMin.toPrecision(4))}; ${Number(xMax.toPrecision(4))}]`;
+          setResult(`Построен график: y = ${compiled.normalized}  ${rangeLabel}`, "value");
+          addHistory(expr, rangeLabel, "plot");
+        } catch (err) {
+          setResult(`Ошибка графика: ${err.message}`, "error");
+        }
+      }
+
+      function zoom(factor) {
+        const cx = (state.xMin + state.xMax) / 2;
+        const cy = (state.yMin + state.yMax) / 2;
+        const hw = ((state.xMax - state.xMin) / 2) * factor;
+        const hh = ((state.yMax - state.yMin) / 2) * factor;
+        if (hw < 1e-6 || hw > 1e8) return;
+        state.xMin = cx - hw;
+        state.xMax = cx + hw;
+        state.yMin = cy - hh;
+        state.yMax = cy + hh;
+        syncRangeInputs();
+        drawPlot();
+      }
+
+      // --- Переключение вкладок на смартфонах ---
+      function switchMobileTab(tab) {
+        document.body.setAttribute("data-view", tab);
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tab);
+        });
+        if (window.innerWidth < 860) {
+          constantsCard.style.display = tab === "constants" ? "block" : "none";
+          settingsCard.style.display = tab === "settings" ? "block" : "none";
+        }
+        if (tab === "plot") {
+          requestAnimationFrame(drawPlot);
+        }
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.settings = { ...DEFAULT_SETTINGS, ...parsed };
+          }
+        } catch (_e) {
+          state.settings = { ...DEFAULT_SETTINGS };
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+        } catch (_e) {
+          // ignore
+        }
+      }
+
+      function applySettings() {
+        const st = state.settings;
+        const root = document.documentElement.style;
+        document.body.setAttribute("data-theme", st.theme);
+        root.setProperty("--accent", st.accent);
+        root.setProperty("--accent-hover", st.accentHover);
+        root.setProperty("--accent-soft", st.theme === "dark" ? st.softDark : st.softLight);
+
+        if (st.size === "sm") {
+          root.setProperty("--expr-size", "14px");
+          root.setProperty("--key-height", "44px");
+        } else if (st.size === "lg") {
+          root.setProperty("--expr-size", "18px");
+          root.setProperty("--key-height", "60px");
+        } else {
+          root.setProperty("--expr-size", "16px");
+          root.setProperty("--key-height", "54px");
+        }
+
+        document.querySelectorAll("#themeGroup .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.theme === st.theme);
+        });
+        document.querySelectorAll("#sizeGroup .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.size === st.size);
+        });
+        document.querySelectorAll("#swatchRow .swatch-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.accent === st.accent);
+        });
+        gridToggle.checked = Boolean(st.showGrid);
+        lineWidthRange.value = String(st.lineWidth);
+        lineWidthVal.textContent = Number(st.lineWidth).toFixed(1);
+        drawPlot();
+      }
+
+      // --- Жесты: панорамирование, зум колесом и щипком ---
+      let dragState = null;
+      let pinchState = null;
+
+      function updateCoordReadout(clientX, clientY) {
+        const rect = canvasWrap.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const x = state.xMin + ((clientX - rect.left) / rect.width) * (state.xMax - state.xMin);
+        const y = state.yMax - ((clientY - rect.top) / rect.height) * (state.yMax - state.yMin);
+        coordBadge.textContent = `x: ${Number(x.toPrecision(3))}, y: ${Number(y.toPrecision(3))}`;
+      }
+
+      canvas.addEventListener("pointerdown", (ev) => {
+        if (ev.pointerType === "mouse") {
+          dragState = { x: ev.clientX, y: ev.clientY, xMin: state.xMin, xMax: state.xMax, yMin: state.yMin, yMax: state.yMax };
+          canvas.setPointerCapture(ev.pointerId);
+        }
+      });
+
+      canvas.addEventListener("pointermove", (ev) => {
+        updateCoordReadout(ev.clientX, ev.clientY);
+        if (!dragState) return;
+        const rect = canvasWrap.getBoundingClientRect();
+        const dx = ((ev.clientX - dragState.x) / rect.width) * (dragState.xMax - dragState.xMin);
+        const dy = ((ev.clientY - dragState.y) / rect.height) * (dragState.yMax - dragState.yMin);
+        state.xMin = dragState.xMin - dx;
+        state.xMax = dragState.xMax - dx;
+        state.yMin = dragState.yMin + dy;
+        state.yMax = dragState.yMax + dy;
+        syncRangeInputs();
+        drawPlot();
+      });
+
+      canvas.addEventListener("pointerup", () => { dragState = null; });
+      canvas.addEventListener("pointercancel", () => { dragState = null; });
+
+      canvas.addEventListener("wheel", (ev) => {
+        ev.preventDefault();
+        zoom(ev.deltaY > 0 ? 1.15 : 0.87);
+      }, { passive: false });
+
+      canvas.addEventListener("touchstart", (ev) => {
+        if (ev.touches.length === 1) {
+          const t = ev.touches[0];
+          dragState = { x: t.clientX, y: t.clientY, xMin: state.xMin, xMax: state.xMax, yMin: state.yMin, yMax: state.yMax };
+          pinchState = null;
+        } else if (ev.touches.length === 2) {
+          const [a, b] = ev.touches;
+          pinchState = {
+            dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+            xMin: state.xMin, xMax: state.xMax, yMin: state.yMin, yMax: state.yMax
+          };
+          dragState = null;
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchmove", (ev) => {
+        if (ev.touches.length === 1 && dragState) {
+          const t = ev.touches[0];
+          updateCoordReadout(t.clientX, t.clientY);
+          const rect = canvasWrap.getBoundingClientRect();
+          const dx = ((t.clientX - dragState.x) / rect.width) * (dragState.xMax - dragState.xMin);
+          const dy = ((t.clientY - dragState.y) / rect.height) * (dragState.yMax - dragState.yMin);
+          state.xMin = dragState.xMin - dx;
+          state.xMax = dragState.xMax - dx;
+          state.yMin = dragState.yMin + dy;
+          state.yMax = dragState.yMax + dy;
+          syncRangeInputs();
+          drawPlot();
+        } else if (ev.touches.length === 2 && pinchState) {
+          const [a, b] = ev.touches;
+          const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+          if (dist < 10 || pinchState.dist < 10) return;
+          const factor = pinchState.dist / dist;
+          const cx = (pinchState.xMin + pinchState.xMax) / 2;
+          const cy = (pinchState.yMin + pinchState.yMax) / 2;
+          const hw = ((pinchState.xMax - pinchState.xMin) / 2) * factor;
+          const hh = ((pinchState.yMax - pinchState.yMin) / 2) * factor;
+          if (hw > 1e-6 && hw < 1e8) {
+            state.xMin = cx - hw;
+            state.xMax = cx + hw;
+            state.yMin = cy - hh;
+            state.yMax = cy + hh;
+            syncRangeInputs();
+            drawPlot();
+          }
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchend", () => {
+        dragState = null;
+        pinchState = null;
+      });
+
+      // --- Привязка событий ---
+      document.getElementById("calcBtn").addEventListener("click", handleCalculate);
+      document.getElementById("plotBtn").addEventListener("click", handlePlot);
+      document.getElementById("clearInputBtn").addEventListener("click", () => {
+        exprInput.value = "";
+        exprInput.focus();
+      });
+
+      exprInput.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          const norm = normalizeExpr(exprInput.value);
+          if (ev.shiftKey || /(?<![A-Za-z_])x(?![A-Za-z_])/.test(norm)) {
+            handlePlot();
+          } else {
+            handleCalculate();
+          }
+        }
+      });
+
+      document.getElementById("quickBar").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-insert]");
+        if (!btn) return;
+        insertToken(btn.dataset.insert);
+      });
+
+      document.getElementById("keypadGrid").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-key]");
+        if (!btn) return;
+        const key = btn.dataset.key;
+        if (key === "pow2") {
+          insertToken("^2");
+          return;
+        }
+        if (key === "pow3") {
+          insertToken("^3");
+          return;
+        }
+        if (key === "clear") {
+          exprInput.value = "";
+          setResult("Поле очищено", "muted");
+          exprInput.focus();
+          return;
+        }
+        if (key === "back") {
+          const start = exprInput.selectionStart ?? exprInput.value.length;
+          const end = exprInput.selectionEnd ?? exprInput.value.length;
+          if (start !== end) {
+            exprInput.value = exprInput.value.slice(0, start) + exprInput.value.slice(end);
+            exprInput.setSelectionRange(start, start);
+          } else if (start > 0) {
+            exprInput.value = exprInput.value.slice(0, start - 1) + exprInput.value.slice(start);
+            exprInput.setSelectionRange(start - 1, start - 1);
+          }
+          exprInput.focus();
+          return;
+        }
+        if (key === "neg") {
+          const val = exprInput.value.trim();
+          if (!val) {
+            insertToken("-");
+          } else if (val.startsWith("-(") && val.endsWith(")")) {
+            exprInput.value = val.slice(2, -1);
+          } else {
+            exprInput.value = `-(${val})`;
+          }
+          exprInput.focus();
+          return;
+        }
+        if (key === "eq") {
+          const norm = normalizeExpr(exprInput.value);
+          if (/(?<![A-Za-z_])x(?![A-Za-z_])/.test(norm)) {
+            handlePlot();
+          } else {
+            handleCalculate();
+          }
+          return;
+        }
+        insertToken(key);
+      });
+
+      copyResultBtn.addEventListener("click", async () => {
+        if (!state.lastResult) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(state.lastResult);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = state.lastResult;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast("Скопировано");
+        } catch (_e) {
+          showToast("Не удалось скопировать");
+        }
+      });
+
+      document.getElementById("zoomInBtn").addEventListener("click", () => zoom(0.75));
+      document.getElementById("zoomOutBtn").addEventListener("click", () => zoom(1.35));
+      document.getElementById("resetViewBtn").addEventListener("click", () => {
+        state.xMin = -10;
+        state.xMax = 10;
+        syncRangeInputs();
+        autoScaleY();
+        drawPlot();
+      });
+      document.getElementById("clearPlotBtn").addEventListener("click", () => {
+        state.plots = [];
+        renderLegend();
+        drawPlot();
+        setResult("График очищен", "muted");
+      });
+
+      const applyRange = () => {
+        try {
+          const [xMin, xMax] = readXRangeFromInputs();
+          state.xMin = xMin;
+          state.xMax = xMax;
+          autoScaleY();
+          drawPlot();
+        } catch (_e) {
+          // оставляем предыдущий диапазон
+        }
+      };
+      xminInput.addEventListener("change", applyRange);
+      xmaxInput.addEventListener("change", applyRange);
+
+      document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+        if (!state.history.length) return;
+        confirmModal.classList.add("open");
+      });
+      document.getElementById("cancelClearBtn").addEventListener("click", () => {
+        confirmModal.classList.remove("open");
+      });
+      document.getElementById("confirmClearBtn").addEventListener("click", () => {
+        state.history = [];
+        saveHistory();
+        renderHistory();
+        confirmModal.classList.remove("open");
+        showToast("История очищена");
+      });
+      confirmModal.addEventListener("click", (ev) => {
+        if (ev.target === confirmModal) confirmModal.classList.remove("open");
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchMobileTab(btn.dataset.tab));
+      });
+
+      document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
+        if (window.innerWidth < 860) {
+          switchMobileTab(document.body.getAttribute("data-view") === "settings" ? "calc" : "settings");
+          return;
+        }
+        state.settingsDesktopOpen = !state.settingsDesktopOpen;
+        settingsCard.style.display = state.settingsDesktopOpen ? "block" : "none";
+      });
+
+      document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+        if (window.innerWidth < 860) {
+          switchMobileTab("calc");
+        } else {
+          state.settingsDesktopOpen = false;
+          settingsCard.style.display = "none";
+        }
+      });
+
+      document.getElementById("themeGroup").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-theme]");
+        if (!btn) return;
+        state.settings.theme = btn.dataset.theme;
+        saveSettings();
+        applySettings();
+      });
+
+      document.getElementById("sizeGroup").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-size]");
+        if (!btn) return;
+        state.settings.size = btn.dataset.size;
+        saveSettings();
+        applySettings();
+      });
+
+      document.getElementById("swatchRow").addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-accent]");
+        if (!btn) return;
+        state.settings.accent = btn.dataset.accent;
+        state.settings.accentHover = btn.dataset.hover;
+        state.settings.softLight = btn.dataset.softLight;
+        state.settings.softDark = btn.dataset.softDark;
+        saveSettings();
+        applySettings();
+      });
+
+      gridToggle.addEventListener("change", () => {
+        state.settings.showGrid = gridToggle.checked;
+        saveSettings();
+        drawPlot();
+      });
+
+      lineWidthRange.addEventListener("input", () => {
+        state.settings.lineWidth = Number(lineWidthRange.value);
+        lineWidthVal.textContent = state.settings.lineWidth.toFixed(1);
+        saveSettings();
+        drawPlot();
+      });
+
+      document.getElementById("resetSettingsBtn").addEventListener("click", () => {
+        state.settings = { ...DEFAULT_SETTINGS };
+        saveSettings();
+        applySettings();
+        showToast("Оформление сброшено");
+      });
+
+      document.getElementById("toggleConstDesktop").addEventListener("click", () => {
+        if (window.innerWidth < 860) {
+          switchMobileTab(document.body.getAttribute("data-view") === "constants" ? "plot" : "constants");
+          return;
+        }
+        state.constDesktopOpen = !state.constDesktopOpen;
+        constantsCard.style.display = state.constDesktopOpen ? "block" : "none";
+      });
+
+      document.getElementById("closeConstBtn").addEventListener("click", () => {
+        if (window.innerWidth < 860) {
+          switchMobileTab("plot");
+        } else {
+          state.constDesktopOpen = false;
+          constantsCard.style.display = "none";
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth >= 860) {
+          constantsCard.style.display = state.constDesktopOpen ? "block" : "none";
+          settingsCard.style.display = state.settingsDesktopOpen ? "block" : "none";
+        } else {
+          const cur = document.body.getAttribute("data-view");
+          constantsCard.style.display = cur === "constants" ? "block" : "none";
+          settingsCard.style.display = cur === "settings" ? "block" : "none";
+        }
+        drawPlot();
+      });
+
+      // Инициализация
+      loadSettings();
+      applySettings();
+      loadHistory();
+      renderHistory();
+      renderConstants();
+      renderLegend();
+      requestAnimationFrame(drawPlot);
+    })();
+  </script>
+</body>
+</html>
