@@ -215,7 +215,7 @@
 
     .action-row {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
@@ -424,10 +424,23 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1;
-      padding: 0 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
       cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .legend-remove:hover,
+    .legend-remove:active {
+      background: var(--danger-soft);
+      color: var(--danger);
     }
 
     /* History panel */
@@ -805,38 +818,143 @@
       cursor: pointer;
     }
 
+    /* Formulas card */
+    .formulas-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 14px 4px;
+    }
+
+    .formula-tab {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .formula-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .formulas-grid {
+      padding: 10px 14px 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .formula-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+
+    .formula-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .formula-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .formula-expr {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--accent);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .formula-cat {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .overlay-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .overlay-toggle input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     [data-view="calc"] .plot-card,
     [data-view="calc"] .side-card,
     [data-view="calc"] .const-card,
-    [data-view="calc"] .settings-card {
+    [data-view="calc"] .settings-card,
+    [data-view="calc"] .formulas-card {
       display: none;
     }
 
     [data-view="plot"] .keypad-card,
     [data-view="plot"] .side-card,
     [data-view="plot"] .const-card,
-    [data-view="plot"] .settings-card {
+    [data-view="plot"] .settings-card,
+    [data-view="plot"] .formulas-card {
       display: none;
     }
 
     [data-view="history"] .keypad-card,
     [data-view="history"] .plot-card,
     [data-view="history"] .const-card,
-    [data-view="history"] .settings-card {
+    [data-view="history"] .settings-card,
+    [data-view="history"] .formulas-card {
       display: none;
     }
 
     [data-view="constants"] .keypad-card,
     [data-view="constants"] .plot-card,
     [data-view="constants"] .side-card,
-    [data-view="constants"] .settings-card {
+    [data-view="constants"] .settings-card,
+    [data-view="constants"] .formulas-card {
       display: none;
     }
 
     [data-view="settings"] .keypad-card,
     [data-view="settings"] .plot-card,
     [data-view="settings"] .side-card,
-    [data-view="settings"] .const-card {
+    [data-view="settings"] .const-card,
+    [data-view="settings"] .formulas-card {
+      display: none;
+    }
+
+    [data-view="formulas"] .keypad-card,
+    [data-view="formulas"] .plot-card,
+    [data-view="formulas"] .side-card,
+    [data-view="formulas"] .const-card,
+    [data-view="formulas"] .settings-card {
       display: none;
     }
 
@@ -976,9 +1094,15 @@
       }
 
       .const-card,
-      .settings-card {
+      .settings-card,
+      .formulas-card {
         grid-column: 1 / -1;
         order: 4;
+      }
+
+      .formulas-grid {
+        grid-template-columns: repeat(2, 1fr);
+        max-height: none;
       }
 
       .settings-grid {
@@ -1021,6 +1145,7 @@
         <span>ФизМат Калькулятор</span>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="toggleFormulasBtn">Формулы</button>
         <button type="button" class="btn btn-ghost btn-sm" id="toggleSettingsBtn">Оформление</button>
         <button type="button" class="btn btn-ghost btn-sm" id="toggleConstDesktop">Константы</button>
       </div>
@@ -1044,7 +1169,7 @@
         <div class="action-row">
           <button type="button" class="btn btn-primary" id="calcBtn">Вычислить</button>
           <button type="button" class="btn btn-ghost" id="plotBtn">График</button>
-          <button type="button" class="btn btn-ghost btn-icon" id="clearInputBtn" title="Очистить поле" aria-label="Очистить поле">✕</button>
+
         </div>
       </div>
 
@@ -1114,6 +1239,10 @@
             <input type="text" id="xmaxInput" class="range-input" value="10" inputmode="decimal" aria-label="x до" />
           </div>
           <div class="plot-tools">
+            <label class="overlay-toggle" title="Оставлять предыдущие кривые при построении нового графика">
+              <input type="checkbox" id="overlayToggle" />
+              <span>Наложить</span>
+            </label>
             <button type="button" class="btn btn-ghost btn-sm btn-icon" id="zoomInBtn" title="Приблизить" aria-label="Приблизить">+</button>
             <button type="button" class="btn btn-ghost btn-sm btn-icon" id="zoomOutBtn" title="Отдалить" aria-label="Отдалить">−</button>
             <button type="button" class="btn btn-ghost btn-sm" id="resetViewBtn">Сброс</button>
@@ -1148,6 +1277,22 @@
         <div class="funcs-note">
           Функции: sin, cos, tan (tg), cot (ctg), asin, acos, atan, sinh, cosh, tanh, sqrt, cbrt, exp, ln, log10 (lg), log2, abs, floor, ceil, round, deg, rad · Константы: pi (π), e, tau
         </div>
+      </section>
+
+      <section class="card formulas-card" id="formulasCard" style="display:none;">
+        <div class="card-header">
+          <span>Основные формулы физики и математики</span>
+          <button type="button" class="text-btn" id="closeFormulasBtn">Скрыть</button>
+        </div>
+        <div class="formulas-tabs" id="formulasTabs">
+          <button type="button" class="formula-tab active" data-cat="Все">Все</button>
+          <button type="button" class="formula-tab" data-cat="Механика">Механика</button>
+          <button type="button" class="formula-tab" data-cat="Термодинамика">Термодинамика</button>
+          <button type="button" class="formula-tab" data-cat="Электричество">Электричество</button>
+          <button type="button" class="formula-tab" data-cat="Оптика и кванты">Оптика и кванты</button>
+          <button type="button" class="formula-tab" data-cat="Математика">Математика</button>
+        </div>
+        <div class="formulas-grid" id="formulasGrid"></div>
       </section>
 
       <section class="card settings-card" id="settingsCard" style="display:none;">
@@ -1256,24 +1401,76 @@
         lineWidth: 2.2
       };
       const HISTORY_LIMIT = 200;
-      const PLOT_COLORS = ["#2563eb", "#dc2626", "#059669", "#7c3aed", "#d97706", "#0891b2"];
+      const PLOT_COLORS = [
+        "#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed",
+        "#0891b2", "#db2777", "#65a30d", "#ea580c", "#4f46e5"
+      ];
 
       const PHYSICS_CONSTANTS = {
-        c:     [299792458, "Скорость света, м/с"],
-        g:     [9.80665, "Ускорение своб. падения, м/с²"],
-        G:     [6.67430e-11, "Гравитационная постоянная, м³/(кг·с²)"],
-        h:     [6.62607015e-34, "Постоянная Планка, Дж·с"],
-        hbar:  [1.054571817e-34, "Привед. постоянная Планка, Дж·с"],
-        k_B:   [1.380649e-23, "Постоянная Больцмана, Дж/К"],
-        N_A:   [6.02214076e23, "Число Авогадро, 1/моль"],
-        e_q:   [1.602176634e-19, "Элементарный заряд, Кл"],
-        m_e:   [9.1093837015e-31, "Масса электрона, кг"],
-        m_p:   [1.67262192369e-27, "Масса протона, кг"],
-        eps0:  [8.8541878128e-12, "Электрическая постоянная, Ф/м"],
-        mu0:   [1.25663706212e-6, "Магнитная постоянная, Гн/м"],
-        R:     [8.314462618, "Газовая постоянная, Дж/(моль·К)"],
-        sigma: [5.670374419e-8, "Стефан–Больцман, Вт/(м²·К⁴)"]
+        c:       [299792458, "Скорость света в вакууме, м/с"],
+        g:       [9.80665, "Ускорение своб. падения, м/с²"],
+        G:       [6.67430e-11, "Гравитационная постоянная, м³/(кг·с²)"],
+        h:       [6.62607015e-34, "Постоянная Планка, Дж·с"],
+        hbar:    [1.054571817e-34, "Привед. постоянная Планка, Дж·с"],
+        k_B:     [1.380649e-23, "Постоянная Больцмана, Дж/К"],
+        N_A:     [6.02214076e23, "Число Авогадро, 1/моль"],
+        R:       [8.314462618, "Универсальная газовая постоянная, Дж/(моль·К)"],
+        F:       [96485.33212, "Постоянная Фарадея, Кл/моль"],
+        e_q:     [1.602176634e-19, "Элементарный заряд, Кл"],
+        m_e:     [9.1093837015e-31, "Масса электрона, кг"],
+        m_p:     [1.67262192369e-27, "Масса протона, кг"],
+        m_n:     [1.67492749804e-27, "Масса нейтрона, кг"],
+        u:       [1.66053906660e-27, "Атомная единица массы, кг"],
+        eps0:    [8.8541878128e-12, "Электрическая постоянная, Ф/м"],
+        mu0:     [1.25663706212e-6, "Магнитная постоянная, Гн/м"],
+        k_e:     [8.9875517923e9, "Постоянная Кулона, Н·м²/Кл²"],
+        sigma:   [5.670374419e-8, "Стефан–Больцман, Вт/(м²·К⁴)"],
+        b_W:     [2.897771955e-3, "Постоянная Вина, м·К"],
+        R_inf:   [1.097373156816e7, "Постоянная Ридберга, 1/м"],
+        a_0:     [5.29177210903e-11, "Боровский радиус, м"],
+        alpha:   [7.2973525693e-3, "Постоянная тонкой структуры"],
+        atm:     [101325, "Норм. атмосферное давление, Па"],
+        V_m:     [0.02241396954, "Молярный объём газа (н.у.), м³/моль"],
+        T_0:     [273.15, "Ноль Цельсия в кельвинах, К"],
+        M_earth: [5.9722e24, "Масса Земли, кг"],
+        R_earth: [6.371e6, "Средний радиус Земли, м"],
+        M_sun:   [1.98847e30, "Масса Солнца, кг"],
+        AU:      [1.495978707e11, "Астрономическая единица, м"],
+        phi:     [1.61803398875, "Золотое сечение φ"],
+        ln2:     [0.69314718056, "Натуральный логарифм 2"]
       };
+
+      const FORMULAS = [
+        // Механика
+        { cat: "Механика", title: "Второй закон Ньютона", display: "F = m · a", insert: "m*a" },
+        { cat: "Механика", title: "Закон всемирного тяготения", display: "F = G · m₁·m₂ / r²", insert: "G*m1*m2/r^2" },
+        { cat: "Механика", title: "Кинетическая энергия", display: "Eк = m · v² / 2", insert: "m*v^2/2" },
+        { cat: "Механика", title: "Потенциальная энергия", display: "Eп = m · g · h", insert: "m*g*h" },
+        { cat: "Механика", title: "Импульс тела", display: "p = m · v", insert: "m*v" },
+        { cat: "Механика", title: "Период матем. маятника", display: "T = 2π · √(L / g)", insert: "2*pi*sqrt(x/g)" },
+        { cat: "Механика", title: "Путь при равноуск. движении", display: "s(t) = v₀·t + a·t² / 2", insert: "x^2/2" },
+        // Термодинамика
+        { cat: "Термодинамика", title: "Уравнение Менделеева–Клапейрона", display: "P · V = ν · R · T", insert: "R*T/V" },
+        { cat: "Термодинамика", title: "Внутр. энергия одноатомного газа", display: "U = (3/2) · ν · R · T", insert: "1.5*R*T" },
+        { cat: "Термодинамика", title: "Закон Стефана–Больцмана", display: "j = σ · T⁴", insert: "sigma*x^4" },
+        { cat: "Термодинамика", title: "КПД цикла Карно", display: "η = 1 − T₂ / T₁", insert: "1 - T2/T1" },
+        // Электричество
+        { cat: "Электричество", title: "Закон Ома для участка цепи", display: "I = U / R", insert: "U/R" },
+        { cat: "Электричество", title: "Закон Кулона", display: "F = k_e · |q₁·q₂| / r²", insert: "k_e*q1*q2/x^2" },
+        { cat: "Электричество", title: "Мощность электрического тока", display: "P = U · I = I² · R", insert: "U*I" },
+        { cat: "Электричество", title: "Энергия конденсатора", display: "W = C · U² / 2", insert: "C*U^2/2" },
+        // Оптика и кванты
+        { cat: "Оптика и кванты", title: "Энергия покоя Эйнштейна", display: "E = m · c²", insert: "m_e*c^2" },
+        { cat: "Оптика и кванты", title: "Энергия фотона", display: "E = h · ν = h · c / λ", insert: "h*c/x" },
+        { cat: "Оптика и кванты", title: "Длина волны де Бройля", display: "λ = h / (m · v)", insert: "h/(m_e*x)" },
+        { cat: "Оптика и кванты", title: "Закон смещения Вина", display: "λ_max = b_W / T", insert: "b_W/x" },
+        // Математика
+        { cat: "Математика", title: "Основное тригонометрич. тождество", display: "sin²(x) + cos²(x) = 1", insert: "sin(x)^2 + cos(x)^2" },
+        { cat: "Математика", title: "Парабола", display: "y = x²", insert: "x^2" },
+        { cat: "Математика", title: "Затухающие колебания", display: "y = sin(x) · e^(-0.1·x)", insert: "sin(x)*exp(-0.1*x)" },
+        { cat: "Математика", title: "Формула Эйлера (модуль/часть)", display: "cos(x) = (e^(ix) + e^(-ix))/2", insert: "cos(x)" },
+        { cat: "Математика", title: "Гипербола", display: "y = 1 / x", insert: "1/x" }
+      ];
 
       const MATH_CONSTANTS = {
         pi: Math.PI,
@@ -1550,6 +1747,9 @@
         lastResult: "",
         constDesktopOpen: false,
         settingsDesktopOpen: false,
+        formulasDesktopOpen: false,
+        formulaCategory: "Все",
+        overlayPlots: false,
         settings: { ...DEFAULT_SETTINGS }
       };
 
@@ -1566,6 +1766,10 @@
       const historyList = document.getElementById("historyList");
       const constantsCard = document.getElementById("constantsCard");
       const settingsCard = document.getElementById("settingsCard");
+      const formulasCard = document.getElementById("formulasCard");
+      const formulasGrid = document.getElementById("formulasGrid");
+      const formulasTabs = document.getElementById("formulasTabs");
+      const overlayToggle = document.getElementById("overlayToggle");
       const gridToggle = document.getElementById("gridToggle");
       const lineWidthRange = document.getElementById("lineWidthRange");
       const lineWidthVal = document.getElementById("lineWidthVal");
@@ -1805,7 +2009,10 @@
         const axisCol = isDark ? "#5b677d" : "#9ca3af";
         const labelCol = isDark ? "#9aa5b5" : "#6b7280";
 
-        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
         ctx.fillStyle = bgCol;
         ctx.fillRect(0, 0, W, H);
 
@@ -1875,39 +2082,48 @@
           ctx.fillText(Number(y.toPrecision(4)).toString(), labelX, py);
         }
 
-        // Кривые
+        // Кривые (с лёгким контрастным контуром при наложении)
         const N = Math.max(600, Math.round(W * 2));
         for (let idx = 0; idx < state.plots.length; idx++) {
           const p = state.plots[idx];
+          const tracePath = () => {
+            ctx.beginPath();
+            let drawing = false;
+            let prevPy = null;
+            for (let i = 0; i <= N; i++) {
+              const x = state.xMin + (xRange * i) / N;
+              const y = p.compiled.evalAt(x);
+              if (!Number.isFinite(y)) {
+                drawing = false;
+                prevPy = null;
+                continue;
+              }
+              const px = toPxX(x);
+              const py = toPxY(y);
+              if (prevPy !== null && Math.abs(py - prevPy) > H * 0.9 && ((py < 0 && prevPy > H) || (py > H && prevPy < 0) || Math.abs(py - prevPy) > H * 1.5)) {
+                drawing = false;
+              }
+              if (!drawing) {
+                ctx.moveTo(px, py);
+                drawing = true;
+              } else {
+                ctx.lineTo(px, py);
+              }
+              prevPy = py;
+            }
+          };
+
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          if (state.plots.length > 1) {
+            tracePath();
+            ctx.strokeStyle = bgCol;
+            ctx.lineWidth = state.settings.lineWidth + 2.4;
+            ctx.stroke();
+          }
+          tracePath();
           ctx.strokeStyle = p.color;
           ctx.lineWidth = state.settings.lineWidth;
-          ctx.lineJoin = "round";
-          ctx.beginPath();
-
-          let drawing = false;
-          let prevPy = null;
-          for (let i = 0; i <= N; i++) {
-            const x = state.xMin + (xRange * i) / N;
-            const y = p.compiled.evalAt(x);
-            if (!Number.isFinite(y)) {
-              drawing = false;
-              prevPy = null;
-              continue;
-            }
-            const px = toPxX(x);
-            const py = toPxY(y);
-            // Разрыв при вертикальных асимптотах (tan(x), 1/x)
-            if (prevPy !== null && Math.abs(py - prevPy) > H * 0.9 && ((py < 0 && prevPy > H) || (py > H && prevPy < 0) || Math.abs(py - prevPy) > H * 1.5)) {
-              drawing = false;
-            }
-            if (!drawing) {
-              ctx.moveTo(px, py);
-              drawing = true;
-            } else {
-              ctx.lineTo(px, py);
-            }
-            prevPy = py;
-          }
           ctx.stroke();
         }
       }
@@ -1937,10 +2153,13 @@
           rm.className = "legend-remove";
           rm.title = "Убрать кривую";
           rm.textContent = "×";
-          rm.addEventListener("click", () => {
+          rm.addEventListener("click", (ev) => {
+            ev.stopPropagation();
             state.plots = state.plots.filter((item) => item.id !== p.id);
+            autoScaleY();
             renderLegend();
             drawPlot();
+            showToast(state.plots.length ? "График удалён" : "Все графики удалены");
           });
 
           chip.appendChild(dot);
@@ -1976,14 +2195,27 @@
           state.xMin = xMin;
           state.xMax = xMax;
 
-          if (!state.plots.some((p) => p.compiled.normalized === compiled.normalized)) {
-            const color = PLOT_COLORS[state.plots.length % PLOT_COLORS.length];
-            state.plots.push({
+          if (!state.overlayPlots) {
+            state.plots = [{
               id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
               expr,
               compiled,
-              color
-            });
+              color: PLOT_COLORS[0]
+            }];
+          } else {
+            const existingIdx = state.plots.findIndex((p) => p.compiled.normalized === compiled.normalized);
+            if (existingIdx !== -1) {
+              state.plots[existingIdx].compiled = compiled;
+            } else {
+              const usedColors = new Set(state.plots.map((p) => p.color));
+              const freeColor = PLOT_COLORS.find((c) => !usedColors.has(c)) || PLOT_COLORS[state.plots.length % PLOT_COLORS.length];
+              state.plots.push({
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+                expr,
+                compiled,
+                color: freeColor
+              });
+            }
           }
           autoScaleY();
           renderLegend();
@@ -2020,6 +2252,7 @@
         if (window.innerWidth < 860) {
           constantsCard.style.display = tab === "constants" ? "block" : "none";
           settingsCard.style.display = tab === "settings" ? "block" : "none";
+          formulasCard.style.display = tab === "formulas" ? "block" : "none";
         }
         if (tab === "plot") {
           requestAnimationFrame(drawPlot);
@@ -2178,10 +2411,7 @@
       // --- Привязка событий ---
       document.getElementById("calcBtn").addEventListener("click", handleCalculate);
       document.getElementById("plotBtn").addEventListener("click", handlePlot);
-      document.getElementById("clearInputBtn").addEventListener("click", () => {
-        exprInput.value = "";
-        exprInput.focus();
-      });
+
 
       exprInput.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter") {
@@ -2280,15 +2510,28 @@
       document.getElementById("resetViewBtn").addEventListener("click", () => {
         state.xMin = -10;
         state.xMax = 10;
+        state.yMin = -6;
+        state.yMax = 6;
         syncRangeInputs();
-        autoScaleY();
+        if (state.plots.length) {
+          autoScaleY();
+        }
+        coordBadge.textContent = "x: 0, y: 0";
         drawPlot();
+        showToast("Масштаб сброшен: [-10; 10]");
       });
       document.getElementById("clearPlotBtn").addEventListener("click", () => {
         state.plots = [];
+        state.xMin = -10;
+        state.xMax = 10;
+        state.yMin = -6;
+        state.yMax = 6;
+        syncRangeInputs();
+        coordBadge.textContent = "x: 0, y: 0";
         renderLegend();
         drawPlot();
         setResult("График очищен", "muted");
+        showToast("График очищен");
       });
 
       const applyRange = () => {
@@ -2325,6 +2568,96 @@
 
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => switchMobileTab(btn.dataset.tab));
+      });
+
+      function syncMobileKeyboardLock() {
+        const isMobile = window.innerWidth < 860 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth < 1024);
+        if (isMobile) {
+          exprInput.setAttribute("readonly", "readonly");
+          exprInput.setAttribute("inputmode", "none");
+        } else {
+          exprInput.removeAttribute("readonly");
+          exprInput.setAttribute("inputmode", "text");
+        }
+      }
+
+      function renderFormulas() {
+        formulasGrid.innerHTML = "";
+        const filtered = state.formulaCategory === "Все"
+          ? FORMULAS
+          : FORMULAS.filter((f) => f.cat === state.formulaCategory);
+        for (const f of filtered) {
+          const card = document.createElement("div");
+          card.className = "formula-card";
+
+          const meta = document.createElement("div");
+          meta.className = "formula-meta";
+
+          const title = document.createElement("div");
+          title.className = "formula-title";
+          title.textContent = f.title;
+
+          const expr = document.createElement("div");
+          expr.className = "formula-expr";
+          expr.textContent = f.display;
+
+          const cat = document.createElement("div");
+          cat.className = "formula-cat";
+          cat.textContent = f.cat;
+
+          meta.appendChild(title);
+          meta.appendChild(expr);
+          meta.appendChild(cat);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-ghost btn-sm";
+          btn.textContent = "Вставить";
+          btn.addEventListener("click", () => {
+            exprInput.value = f.insert;
+            showToast(`Вставлено: ${f.title}`);
+            if (window.innerWidth < 860) {
+              switchMobileTab("calc");
+            }
+          });
+
+          card.appendChild(meta);
+          card.appendChild(btn);
+          formulasGrid.appendChild(card);
+        }
+      }
+
+      overlayToggle.addEventListener("change", () => {
+        state.overlayPlots = overlayToggle.checked;
+        showToast(state.overlayPlots ? "Режим наложения кривых включён" : "Новый график будет заменять предыдущий");
+      });
+
+      formulasTabs.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-cat]");
+        if (!btn) return;
+        state.formulaCategory = btn.dataset.cat;
+        formulasTabs.querySelectorAll(".formula-tab").forEach((t) => {
+          t.classList.toggle("active", t.dataset.cat === state.formulaCategory);
+        });
+        renderFormulas();
+      });
+
+      document.getElementById("toggleFormulasBtn").addEventListener("click", () => {
+        if (window.innerWidth < 860) {
+          switchMobileTab(document.body.getAttribute("data-view") === "formulas" ? "calc" : "formulas");
+          return;
+        }
+        state.formulasDesktopOpen = !state.formulasDesktopOpen;
+        formulasCard.style.display = state.formulasDesktopOpen ? "block" : "none";
+      });
+
+      document.getElementById("closeFormulasBtn").addEventListener("click", () => {
+        if (window.innerWidth < 860) {
+          switchMobileTab("calc");
+        } else {
+          state.formulasDesktopOpen = false;
+          formulasCard.style.display = "none";
+        }
       });
 
       document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
@@ -2411,23 +2744,28 @@
       });
 
       window.addEventListener("resize", () => {
+        syncMobileKeyboardLock();
         if (window.innerWidth >= 860) {
           constantsCard.style.display = state.constDesktopOpen ? "block" : "none";
           settingsCard.style.display = state.settingsDesktopOpen ? "block" : "none";
+          formulasCard.style.display = state.formulasDesktopOpen ? "block" : "none";
         } else {
           const cur = document.body.getAttribute("data-view");
           constantsCard.style.display = cur === "constants" ? "block" : "none";
           settingsCard.style.display = cur === "settings" ? "block" : "none";
+          formulasCard.style.display = cur === "formulas" ? "block" : "none";
         }
         drawPlot();
       });
 
       // Инициализация
+      syncMobileKeyboardLock();
       loadSettings();
       applySettings();
       loadHistory();
       renderHistory();
       renderConstants();
+      renderFormulas();
       renderLegend();
       requestAnimationFrame(drawPlot);
     })();
