@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ФизМат Калькулятор</title>
+  <meta name="theme-color" id="themeColorMeta" content="#f6f7f9" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='monospace' font-size='38' font-weight='700'%3Ef%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -2070,6 +2072,15 @@
         return 10 * mag;
       }
 
+      let drawRafId = null;
+      function scheduleDrawPlot() {
+        if (drawRafId !== null) return;
+        drawRafId = requestAnimationFrame(() => {
+          drawRafId = null;
+          drawPlot();
+        });
+      }
+
       function drawPlot() {
         const rect = canvasWrap.getBoundingClientRect();
         if (rect.width < 10 || rect.height < 10) return;
@@ -2372,6 +2383,10 @@
         const st = state.settings;
         const root = document.documentElement.style;
         document.body.setAttribute("data-theme", st.theme);
+        const themeMeta = document.getElementById("themeColorMeta");
+        if (themeMeta) {
+          themeMeta.setAttribute("content", st.theme === "dark" ? "#0f131a" : "#f6f7f9");
+        }
         root.setProperty("--accent", st.accent);
         root.setProperty("--accent-hover", st.accentHover);
         root.setProperty("--accent-soft", st.theme === "dark" ? st.softDark : st.softLight);
@@ -2432,7 +2447,7 @@
         state.yMin = dragState.yMin + dy;
         state.yMax = dragState.yMax + dy;
         syncRangeInputs();
-        drawPlot();
+        scheduleDrawPlot();
       });
 
       canvas.addEventListener("pointerup", () => { dragState = null; });
@@ -2470,7 +2485,7 @@
           state.yMin = dragState.yMin + dy;
           state.yMax = dragState.yMax + dy;
           syncRangeInputs();
-          drawPlot();
+          scheduleDrawPlot();
         } else if (ev.touches.length === 2 && pinchState) {
           const [a, b] = ev.touches;
           const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
@@ -2486,7 +2501,7 @@
             state.yMin = cy - hh;
             state.yMax = cy + hh;
             syncRangeInputs();
-            drawPlot();
+            scheduleDrawPlot();
           }
         }
       }, { passive: true });
@@ -2675,6 +2690,11 @@
       confirmModal.addEventListener("click", (ev) => {
         if (ev.target === confirmModal) confirmModal.classList.remove("open");
       });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && confirmModal.classList.contains("open")) {
+          confirmModal.classList.remove("open");
+        }
+      });
 
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => switchMobileTab(btn.dataset.tab));
@@ -2856,7 +2876,7 @@
       window.addEventListener("resize", () => {
         syncMobileKeyboardLock();
         syncDesktopPanels();
-        drawPlot();
+        scheduleDrawPlot();
       });
 
       // Инициализация
